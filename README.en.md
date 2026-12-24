@@ -17,7 +17,7 @@
 
 - **The life of each unit on a strip**, like a tachograph: above the line it was running, below it was stopped. The distance between red marks is the time between failures, and to the right of "today" you can see when it is going to stop.
 - **Preventive work by running hours or by calendar.** Hours are turned into a date using how much each unit has been running.
-- **The workshop's week**, to drag cards around or let the system hand them out: first whatever leaves the plant short, then the other failures, then preventive work. It won't schedule a job before its part arrives, or stop the last unit running.
+- **The workshop's week**, to drag cards around or let the system hand them out: first whatever leaves the plant short, then the other failures, then preventive work. It won't schedule a job before its part arrives, or stop a unit while its backup is broken.
 - **Lockout first.** No task can be checked before the energy is off, and the lock comes off last. A reading out of range opens another order by itself.
 - **Parts with an owner.** One on the shelf is not enough if an earlier order already claimed it.
 - **Indicators** that come from what happened, with nothing extra to fill in: time between failures, repair time, availability and services that ran short.

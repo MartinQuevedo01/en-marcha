@@ -13,7 +13,8 @@ import { Outbox, pendingReports, type Report, withPending } from './outbox.ts';
 import { ReportScreen } from './ReportScreen.tsx';
 
 const RETRY = 5000;
-const PLANT = 'plant';
+/** Dónde queda guardada la planta en el celular. */
+export const PLANT = 'plant';
 
 /** Lo que lleva en el bolsillo quien hace el trabajo. Anda igual cuando no hay señal. */
 export function Phone() {

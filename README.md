@@ -17,7 +17,7 @@ Sistema de mantenimiento para una planta industrial. Muestra qué equipo está p
 
 - **La vida de cada equipo en una tira**, como un tacógrafo: sobre la línea anduvo, debajo estuvo parado. La distancia entre las marcas rojas es el tiempo entre fallas, y a la derecha de "hoy" se ve cuándo va a parar.
 - **Preventivos por horas de marcha o por calendario.** Los de horas se traducen a una fecha según cuánto viene andando cada equipo.
-- **La semana del taller**, para arrastrar tarjetas o dejar que las reparta el sistema: primero lo que tiene corta a la planta, después las otras fallas y al final los preventivos. No programa un trabajo antes de que llegue su repuesto, ni para el último equipo que queda andando.
+- **La semana del taller**, para arrastrar tarjetas o dejar que las reparta el sistema: primero lo que tiene corta a la planta, después las otras fallas y al final los preventivos. No programa un trabajo antes de que llegue su repuesto, ni para un equipo cuando su reserva está rota.
 - **Órdenes con candado y tarjeta.** No se puede marcar ninguna tarea antes de cortar la energía, y el candado se saca al final. Una medición fuera de rango abre otra orden sola.
 - **Repuestos con dueño.** Que haya uno en el estante no alcanza si ya es de una orden anterior.
 - **Indicadores** que salen de lo que pasó, sin cargar nada aparte: tiempo entre fallas, tiempo de reparación, disponibilidad y servicios que quedaron cortos.

@@ -145,6 +145,7 @@ export class Life {
     async pickUp(person: number | null) {
         this.away = person;
         if (person !== null) this.doing.delete(person);
+        await this.advance(this.now);  // si recién se abre la planta, acá empieza el día para los demás
         await this.wake();
     }
 

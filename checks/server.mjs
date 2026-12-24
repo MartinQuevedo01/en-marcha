@@ -9,22 +9,25 @@ const { APP_URL = 'http://localhost:8000', PASSWORD } = process.env;
 const browser = await chromium.launch({ channel: 'chrome', args: ['--no-sandbox'] });
 const errors = [];
 
-async function signIn(name, options) {
+async function open(name, options) {
     const context = await browser.newContext({ locale: 'es-AR', ...options });
     const page = await context.newPage();
     page.on('pageerror', error => errors.push(`${name}: ${error.message}`));
     await page.goto(APP_URL);
+    await signIn(page, name);
+    return page;
+}
+async function signIn(page, name) {
     await page.getByLabel('Nombre').fill(name);
     await page.getByLabel('Contraseña').fill(PASSWORD);
     await page.getByRole('button', { name: 'Entrar' }).click();
-    return page;
 }
 
 try {
-    const board = await signIn('Laura Paz', { viewport: { width: 1280, height: 860 } });
+    const board = await open('Laura Paz', { viewport: { width: 1280, height: 860 } });
     await board.getByRole('heading', { level: 1, name: /Compresión de gas: anda 1 de los 2/ }).waitFor();
 
-    const phone = await signIn('Nadia Vega', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const phone = await open('Nadia Vega', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     await phone.getByRole('heading', { level: 1 }).waitFor();
     await phone.waitForFunction(async () => (await (await caches.open('en-marcha')).keys()).length > 3);
 
@@ -48,10 +51,12 @@ try {
     await phone.getByText(/^Sin señal, por enviar: \d/).waitFor();
     await board.getByRole('heading', { level: 1, name: /anda 1 de los 2/ }).waitFor();  // el tablero no se enteró
 
-    // Vuelve la señal: se envía solo, y el tablero cambia sin recargar
+    // Mientras tanto se le venció la sesión. Vuelve la señal, entra de nuevo, y lo pendiente se envía solo
+    await phone.context().request.delete(`${APP_URL}/api/session`, { headers: { origin: APP_URL } });
     await phone.context().setOffline(false);
+    await signIn(phone, 'Nadia Vega');
     await phone.getByText(/volvió a marcha/).waitFor();
-    await board.getByRole('heading', { level: 1, name: /La planta tiene todo lo que necesita/ }).waitFor();
+    await board.getByRole('heading', { level: 1, name: /La planta tiene todo lo que necesita/ }).waitFor();  // sin recargar
 
     // Al recargar sin señal, Chrome a veces deja salir un pedido y se pierde la respuesta. Igual quedó una sola vez
     await board.goto(`${APP_URL}/#/equipment/K-202`);

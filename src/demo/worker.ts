@@ -30,7 +30,6 @@ async function open({ language, pglite, initdb, files }: Extract<Message, { type
     const people = await db.query<Person>('SELECT id, name, role, trade FROM people ORDER BY id');
     life = new Life(db, now, now / DAY);
     life.chief = false;  // la jefatura es quien mira
-    await life.advance(now);
     api = createApi({ db, whoIs: async c => people.find(p => p.id === Number(c.req.header('person'))), changed: () => life.wake() }) as unknown as Hono<never>;
     return { now, people };
 }

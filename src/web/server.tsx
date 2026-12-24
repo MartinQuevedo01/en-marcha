@@ -1,13 +1,13 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { type FormEvent, useEffect, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Language } from '../plant/plant.ts';
 import type { Person } from '../shared/views.ts';
 import { Board } from './board/Board.tsx';
-import { overNetwork, Rejected, request } from './client.ts';
+import { overNetwork, Rejected, request, type Send } from './client.ts';
 import { DeviceContext } from './device.ts';
 import { Speak, useWords } from './language.tsx';
-import { Phone } from './phone/Phone.tsx';
+import { PLANT, Phone } from './phone/Phone.tsx';
 import { createQueries } from './queries.ts';
 import { inAddressBar } from './router.ts';
 import '@fontsource-variable/archivo/wdth.css';
@@ -35,22 +35,31 @@ function App() {
     }
     async function signOut() {
         await overNetwork('DELETE', '/session').catch(() => {});
-        localStorage.clear();
+        // Lo que falta enviar se queda: sale cuando esa persona vuelva a entrar
+        for (const key of [ME, PLANT]) localStorage.removeItem(key);
         queries.clear();
         setMe(null);
     }
+    /** Si la sesión se venció, hay que entrar de nuevo. */
+    const send = useCallback<Send>(async (method, path, body) => {
+        const answer = await overNetwork(method, path, body);
+        if (answer.status === 401) setMe(null);
+        return answer;
+    }, []);
     // biome-ignore lint/correctness/useExhaustiveDependencies: se pregunta una sola vez, al abrir
     useEffect(() => void check(), []);
     useEffect(() => {
         if (!me) return;
-        const changes = new EventSource('/api/changes');  // si se corta, el navegador vuelve a conectar solo
-        changes.addEventListener('changed', () => void queries.invalidateQueries());
+        const changes = new EventSource('/api/changes');
+        const refresh = () => void queries.invalidateQueries();
+        changes.addEventListener('changed', refresh);
+        changes.addEventListener('open', refresh);  // si se corta vuelve solo, y mientras tanto pudo cambiar algo
         return () => changes.close();
     }, [me]);
 
     if (me === undefined) return null;
     if (me === null) return <SignIn done={check} />;
-    const device = { send: overNetwork, me, router: inAddressBar, now: () => new Date(), storage: localStorage, signOut };
+    const device = { send, me, router: inAddressBar, now: () => new Date(), storage: localStorage, signOut };
     return <DeviceContext value={device}>{me.role === 'chief' ? <Board /> : <Phone />}</DeviceContext>;
 }
 

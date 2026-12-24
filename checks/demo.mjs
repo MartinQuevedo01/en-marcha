@@ -79,7 +79,9 @@ try {
 
     // Una medición fuera de rango abre otra orden
     await phone.locator('.job:not(.done)', { hasText: 'Control' }).first().click();
-    await phone.getByRole('button', { name: /Empezar|Seguir/ }).click();
+    await phone.locator('.job-screen').waitFor();
+    const start = phone.getByRole('button', { name: /^(Empezar|Seguir)$/ });
+    if (await start.count()) await start.click();  // los lunes ya la tenía empezada
     while (await phone.locator('.checklist .next').count()) {
         const input = phone.locator('.checklist .next input');
         if (await input.count()) { await input.fill('99,5'); await input.press('Enter'); } else await phone.locator('.checklist .next button').click();
