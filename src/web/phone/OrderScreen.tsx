@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useId, useState } from 'react';
 import { type Action, isOut, type Task } from '../../shared/order.ts';
 import type { Plant, PlantOrder } from '../../shared/views.ts';
 import { useDevice } from '../device.ts';
@@ -54,6 +54,7 @@ export function OrderScreen({ plant, order, record }: Props) {
 
 function TaskItem({ task, isNext, complete, undo }: { task: Task; isNext: boolean; complete: (value?: number) => void; undo: () => void }) {
     const { t, f } = useWords();
+    const id = useId();
     const [text, setText] = useState('');
     const value = Number(text.replace(',', '.')), isNumber = text.trim() !== '' && Number.isFinite(value);
     const className = `${task.kind} ${task.done ? 'done' : isNext ? 'next' : ''}`;
@@ -74,12 +75,12 @@ function TaskItem({ task, isNext, complete, undo }: { task: Task; isNext: boolea
     return (
         <li className={className}>
             <form onSubmit={send}>
-                <label>
-                    <span>{task.text}</span>
+                <label htmlFor={id}>
+                    <strong>{task.text}</strong>
                     <small>{t.expected(t.limits(task, f.measure), task.unit)}</small>
-                    <input inputMode="decimal" autoComplete="off" value={text} onChange={event => setText(event.target.value)} />
                 </label>
-                <span className="unit">{task.unit}</span>
+                <input id={id} inputMode="decimal" autoComplete="off" value={text} onChange={event => setText(event.target.value)} />
+                <span>{task.unit}</span>
                 <button type="submit" disabled={!isNumber}>{t.note}</button>
                 {isNumber && isOut({ ...task, value }) && <p className="warning">{t.willFollowUp}</p>}
             </form>

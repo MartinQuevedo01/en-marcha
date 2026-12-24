@@ -293,6 +293,7 @@ details form { display: grid; gap: 12px; justify-items: start; padding-top: 14px
     h2 { font-size: 17px; margin-top: 6px; }
     label { display: grid; gap: 6px; }
     input, select, textarea { padding: 11px 12px; font-size: 16px; width: 100%; }
+    blockquote { background: var(--panel); }
     .wide { width: 100%; min-height: 50px; font-size: 16px; }
     .wide[aria-pressed='true'] { border: 2px solid var(--ink); font-weight: 600; }
 }
@@ -331,12 +332,13 @@ details form { display: grid; gap: 12px; justify-items: start; padding-top: 14px
     .next > button { border: 2px solid var(--ink); font-weight: 600; }
     .done > button { background: none; border-color: var(--line); color: var(--soft); &::before { content: '✓'; border-color: var(--running); background: var(--running); color: #fff; font-weight: 700; line-height: 22px; text-align: center; } }
     .lock.next > button, .unlock.next > button { border-color: var(--stop); &::before { border-color: var(--stop); } }
-    form { display: grid; grid-template-columns: 1fr auto auto; align-items: end; gap: 10px; padding: 14px; border: 2px solid var(--ink); border-radius: 4px; background: var(--panel); }
-    form span { font-weight: 600; }
+    form { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; padding: 14px; border: 2px solid var(--ink); border-radius: 4px; background: var(--panel); }
+    form label, form .warning { grid-column: 1 / -1; }
+    form label { gap: 2px; }
+    form strong { font-weight: 600; }
     form small { color: var(--soft); font-size: 14px; }
-    form .unit { padding-bottom: 12px; font-weight: 400; }
     form button { min-height: 48px; }
-    form .warning { grid-column: 1 / -1; font-size: 14px; }
+    form .warning { font-size: 14px; }
 }
 .reasons { display: grid; gap: 8px; min-width: 0; legend { padding: 0 0 8px; font-weight: 600; } }
 .closing {

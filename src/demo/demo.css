@@ -20,7 +20,7 @@
     position: sticky; top: var(--bar); align-self: start; display: grid; justify-items: center; gap: 14px; height: calc(100dvh - var(--bar)); padding: 16px 16px 20px;
     grid-template-rows: auto minmax(0, 1fr); background: #d3ddd7;
     > header { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; max-width: 348px; font-size: 14px; }
-    select { padding: 4px 6px; font-weight: 600; }
+    > header select { padding: 4px 6px; font-weight: 600; }
 }
 .signal {
     display: flex; align-items: center; gap: 7px; cursor: pointer; white-space: nowrap;
