@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react
 import type { Action, Order } from '../../shared/order.ts';
 import type { Plant, PlantOrder } from '../../shared/views.ts';
 import { Waiting } from '../board/parts.tsx';
+import { Unreachable } from '../client.ts';
 import { useDevice } from '../device.ts';
 import { useWords } from '../language.tsx';
 import { isPending } from '../plant.ts';
@@ -21,7 +22,7 @@ export function Phone() {
     const { t, f } = useWords();
     const { send, storage, me, router, now, signOut } = useDevice();
     const queries = useQueryClient();
-    const { data: latest, error } = usePlant(7);
+    const { data: latest, error, failureReason } = usePlant(7);
     // Lo último que se supo de la planta queda en el celular, para poder abrirlo donde no hay señal
     const [saved] = useState<Plant | null>(() => JSON.parse(storage.getItem(PLANT) ?? 'null'));
     useEffect(() => { if (latest) storage.setItem(PLANT, JSON.stringify(latest)); }, [latest, storage]);
@@ -35,14 +36,23 @@ export function Phone() {
         },
     }));
     const { items, refusals, isOnline } = useSyncExternalStore(outbox.subscribe, outbox.read);
+    const hasSignal = isOnline && !(failureReason instanceof Unreachable);
 
     useEffect(() => {
         const flush = () => void outbox.flush();
         flush();
         const timer = setInterval(flush, RETRY);
+        const look = () => void queries.invalidateQueries();
         addEventListener('online', flush);
-        return () => { clearInterval(timer); removeEventListener('online', flush); };
-    }, [outbox]);
+        addEventListener('online', look);
+        addEventListener('offline', look);
+        return () => {
+            clearInterval(timer);
+            removeEventListener('online', flush);
+            removeEventListener('online', look);
+            removeEventListener('offline', look);
+        };
+    }, [outbox, queries]);
 
     if (!plant) return <div className="phone"><Waiting error={error} /></div>;
     const mine = withPending(plant, items).filter(o => o.personId === me.id && o.status !== 'cancelled');
@@ -75,7 +85,7 @@ export function Phone() {
         <div className="phone">
             <header>
                 <span>{me.name}{signOut && <button type="button" onClick={signOut}>{t.signOut}</button>}</span>
-                <span className={isOnline ? '' : 'offline'} role="status">{items.length ? t.toSend(items.length, isOnline) : isOnline ? f.clock(now()) : t.noSignal}</span>
+                <span className={hasSignal ? '' : 'offline'} role="status">{items.length ? t.toSend(items.length, hasSignal) : hasSignal ? f.clock(now()) : t.noSignal}</span>
             </header>
             {refusals.map(refusal => (
                 <div key={refusal.id} className="refused" role="alert">

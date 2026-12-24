@@ -56,6 +56,7 @@ try {
     await phone.getByRole('button', { name: 'Empezar' }).click();
     await page.locator('.stopped', { hasText: 'Nadia Vega trabaja en él' }).waitFor();
     await page.locator('.signal').click();
+    await phone.getByText('Sin señal', { exact: true }).waitFor();
     for (const pending of [1, 2, 3, 4]) {
         await phone.locator('.checklist .next button').click();
         await phone.getByText(`Sin señal, por enviar: ${pending}`).waitFor();

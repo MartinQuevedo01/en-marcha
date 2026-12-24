@@ -49,13 +49,13 @@ function Demo() {
 /** El tablero de la jefatura, el celular de alguien del equipo y un reloj que se puede adelantar. */
 function Stage() {
     const { f } = useWords();
-    const crew = world.people.filter(p => p.role === 'technician');
+    const [crew] = useState(() => world.people.filter(p => p.role === 'technician'));
+    const [phoneQueries] = useState(() => new Map<number, QueryClient>(crew.map(p => [p.id, createQueries()])));  // cada celular sabe lo suyo
     const [person, setPerson] = useState(() => crew.find(p => p.trade === 'electrical')!);
     const [hasSignal, setSignal] = useState(true);
     const [now, setNow] = useState(world.now);
     const [isPassing, setPassing] = useState(false);
     const [view, setView] = useState<'board' | 'phone'>('board');
-    const phoneQueries = useMemo(() => new Map<number, QueryClient>(crew.map(p => [p.id, createQueries()])), [crew]);
 
     const refresh = useCallback(async () => {
         setNow(world.now);
