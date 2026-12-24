@@ -1,0 +1,28 @@
+# docker compose up -d, y queda en http://localhost:8000
+services:
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgres}@db/en_marcha
+      PLANT_LANGUAGE: ${PLANT_LANGUAGE:-es}
+      PASSWORD: ${PASSWORD:-}  # sin esto se elige una al azar y queda en `docker compose logs app`
+      SECURE_COOKIES: ${SECURE_COOKIES:-false}  # true cuando se publica con HTTPS
+    ports: ['127.0.0.1:${PORT:-8000}:8000']
+    depends_on:
+      db: { condition: service_healthy }
+    restart: unless-stopped
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: en_marcha
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    volumes: ['data:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d en_marcha']
+      interval: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  data:
