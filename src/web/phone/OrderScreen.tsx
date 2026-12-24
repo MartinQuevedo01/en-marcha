@@ -3,13 +3,14 @@ import { type Action, isOut, type Task } from '../../shared/order.ts';
 import type { Plant, PlantOrder } from '../../shared/views.ts';
 import { useDevice } from '../device.ts';
 import { useWords } from '../language.tsx';
-import { unitsOf } from '../plant.ts';
+import { isStopped, unitsOf } from '../plant.ts';
 
 interface Props { plant: Plant; order: PlantOrder; record: (action: Action) => void }
 
 export function OrderScreen({ plant, order, record }: Props) {
     const { t, f } = useWords();
     const { router, worked } = useDevice();
+    const unit = unitsOf(plant).find(u => u.tag === order.tag);
     const next = order.tasks.find(task => !task.done);
     const isLocked = order.tasks.some(task => task.kind === 'lock' && task.done);
 
@@ -31,7 +32,7 @@ export function OrderScreen({ plant, order, record }: Props) {
             {order.status === 'done' ? <Finished plant={plant} order={order} /> : order.status !== 'started' ? (
                 <>
                     {order.missing.map(part => <p key={part.part} className="warning">{t.shortOfPart(part.name, part.arrivesOn && f.day(part.arrivesOn, plant.today))}</p>)}
-                    {order.needsStop && <p>{t.willStop}</p>}
+                    {order.needsStop && unit && !isStopped(unit) && <p>{t.willStop}</p>}
                     {order.parts.length > 0 && <p>{t.bring(order.parts.map(p => `${p.name.toLowerCase()} (${f.number(p.quantity)}${p.unit && ` ${p.unit}`})`))}</p>}
                     <button type="button" className="wide primary" onClick={() => record({ type: 'start' })}>{order.status === 'paused' ? t.goOn : t.start}</button>
                 </>
@@ -132,7 +133,7 @@ function Finished({ plant, order }: { plant: Plant; order: PlantOrder }) {
     return (
         <section className="finished">
             <p><strong>{t.finishedIn(f.span(hours))}</strong></p>
-            {order.needsStop && unit && !['failed', 'serviced'].includes(unit.state) && <p>{t.nowIs(order.tag, unit.state)}</p>}
+            {order.needsStop && unit && !isStopped(unit) && <p>{t.nowIs(order.tag, unit.state)}</p>}
             {order.tasks.filter(isOut).map(task => <p key={task.position} className="warning">{t.followUp(task.text)}</p>)}
             <button type="button" className="wide" onClick={() => router.go('')}>{t.backToToday}</button>
         </section>

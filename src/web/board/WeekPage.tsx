@@ -107,7 +107,7 @@ function Card({ plant, order, drag }: { plant: Plant; order: PlantOrder; drag: (
         : isWaiting ? [t.stoppedShort(f.day(dateOf(unit.since), plant.today)), true]
         : isLeftOver(plant, order) ? [t.leftOver(f.day(order.plannedFor!, plant.today)), true]
         : order.cuts && order.planned ? [t.cutsShort, true]
-        : unit.state === 'failed' && order.planned && !order.needsStop ? [t.unitIsDown, true]
+        : unit.state === 'failed' && order.planned && !order.needsStop && (order.plannedFor ?? plant.today) <= plant.today ? [t.unitIsDown, true]
         : order.dueOn < plant.today ? [t.lateShort(f.day(order.dueOn, plant.today)), true]
         : !order.plannedFor ? [t.dueShort(f.day(order.dueOn, plant.today))] : [];
     const className = `card ${order.failure ? 'repair' : 'planned'} ${order.status}`;
