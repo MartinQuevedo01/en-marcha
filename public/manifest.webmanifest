@@ -1,0 +1,9 @@
+{
+    "name": "En marcha",
+    "short_name": "En marcha",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#ecf0ee",
+    "theme_color": "#35523e",
+    "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
