@@ -1,0 +1,12 @@
+{
+    "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+    "files": { "includes": ["src/**", "tests/**", "checks/**", "*.ts", "*.json", "!src/plant/history.json", "!package-lock.json"] },
+    "formatter": { "enabled": false },
+    "assist": { "enabled": false },
+    "linter": {
+        "rules": {
+            "preset": "recommended",
+            "style": { "noNonNullAssertion": "off", "noDescendingSpecificity": "off" }
+        }
+    }
+}

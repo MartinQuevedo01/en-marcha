@@ -1,0 +1,43 @@
+{
+  "name": "en-marcha",
+  "version": "1.0.0",
+  "description": "Mantenimiento de una planta: equipos, órdenes de trabajo, paradas y repuestos.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/server/main.ts",
+    "dev": "vite",
+    "demo": "vite --mode demo",
+    "build": "vite build",
+    "build:demo": "vite build --mode demo",
+    "check": "tsc && biome check --error-on-warnings",
+    "test": "vitest run",
+    "history": "node src/plant/history.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.2.0",
+    "hono": "^5.0.5",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@electric-sql/pglite": "^0.6.4",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@tanstack/react-query": "^5.108.9",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "playwright-core": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
